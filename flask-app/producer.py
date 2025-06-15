@@ -37,11 +37,14 @@ class RabbitMQConnectionManager:
                 )
                 self._channel = self._connection.channel()
                 self._is_connected = True
+                print("[RabbitMQConnectionManager] Successfully connected to RabbitMQ and opened channel.")
                 return True
             except pika.exceptions.AMQPConnectionError as e:
+                print(f"[RabbitMQConnectionManager] Connection failed: {e}. Retrying in 5s.")
                 time.sleep(5)
                 retries += 1
             except Exception as e:
+                print(f"[RabbitMQConnectionManager] Unexpected error during connect: {e}")
                 self._closing = True  # Stop retrying on unexpected errors
         return False
 
@@ -61,8 +64,8 @@ class RabbitMQConnectionManager:
                 properties=properties
             )
         except Exception as e:
+            print(f"[RabbitMQConnectionManager] Publish failed (ConnectionError): {e}. Message not sent.")
             print(e)
 
 
 producer = RabbitMQConnectionManager()
-conn = RabbitMQConnectionManager().connect()

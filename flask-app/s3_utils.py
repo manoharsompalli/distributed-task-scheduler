@@ -62,7 +62,8 @@ def complete_multipart(request):
             MultipartUpload={'Parts': parts}
         )
     except Exception as e:
-        return {"error": str(e)}
+        print(f"[RabbitMQConnectionManager] Unexpected error during connect: {str(e)}")
+        return None
     return response
 
 

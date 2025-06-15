@@ -1,3 +1,5 @@
 flask
 boto3
 pika
+psycopg
+psycopg-pool

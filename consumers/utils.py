@@ -2,7 +2,7 @@ import io
 import os
 import boto3
 from PIL import Image, ImageDraw, ImageFont, ExifTags
-from .s3_utils import s3_file
+from s3_utils import s3_file, upload_file_object
 
 
 s3 = boto3.client(
@@ -20,14 +20,16 @@ DEFAULT_WATERMARK_TEXT = "© watermark"
 # === THUMBNAIL GENERATION ===
 def generate_thumbnails(file_key):
     image = Image.open(io.BytesIO(s3_file(file_key)))
-    results = {}
+    thumbnails_data = {}
     for size in SIZES:
         thumb = image.copy()
         thumb.thumbnail(size)
         buffer = io.BytesIO()
         thumb.save(buffer, format="JPEG")
-        results[f"thumb_{size[0]}x{size[1]}"] = buffer.getvalue()
-    return results
+        thumbnails_data[f"thumb_{size[0]}x{size[1]}"] = buffer.getvalue()
+    for size_key, thumb_bytes in thumbnails_data.items():
+        thumbnail_key = f"thumbnails/{file_key}_{size_key}.jpeg"
+        upload_file_object(thumb_bytes, thumbnail_key, content_type='image/jpeg')
 
 
 # === WATERMARKING ===
@@ -51,7 +53,8 @@ def apply_watermark(file_key, text=DEFAULT_WATERMARK_TEXT):
 
     buffer = io.BytesIO()
     combined.save(buffer, format="JPEG")
-    return buffer.getvalue()
+    watermark_key = f"watermark/{file_key}.jpeg"
+    upload_file_object( combined, watermark_key, content_type='image/jpeg')
 
 
 # === METADATA EXTRACTION ===

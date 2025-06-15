@@ -1,1 +1,6 @@
 pika
+boto3
+pillow
+psycopg
+psycopg-pool
+

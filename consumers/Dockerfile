@@ -10,4 +10,4 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 COPY . .
 
 ENTRYPOINT ["python3"]
-CMD ["app.py"]
+CMD ["main.py"]

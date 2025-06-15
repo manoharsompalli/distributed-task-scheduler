@@ -1,0 +1,226 @@
+{
+  "rabbit_version": "3.12.12",
+  "rabbitmq_version": "3.12.12",
+  "users": [
+    {
+      "name": "image_processor_app",
+      "password_hash": "YOUR_GENERATED_HASH_HERE",
+      "hashing_algorithm": "pbkdf2",
+      "tags": "management"
+    }
+  ],
+  "vhosts": [
+    {
+      "name": "/image_processing"
+    }
+  ],
+  "permissions": [
+    {
+      "user": "image_processor_app",
+      "vhost": "/image_processing",
+      "configure": "^$",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+  "topic_permissions": [],
+  "parameters": [],
+  "policies": [
+    {
+      "vhost": "/image_processing",
+      "name": "dlx_for_processing_queues",
+      "pattern": "^image\\.uploaded\\..*\\.queue$|^image\\.deleted\\.queue$",
+      "apply-to": "queues",
+      "definition": {
+        "dead-letter-exchange": "image.dlx",
+        "dead-letter-routing-key": "failed.processing"
+      },
+      "priority": 10
+    },
+    {
+      "vhost": "/image_processing",
+      "name": "dlx_for_retry_queue",
+      "pattern": "^image\\.retry\\.delay\\.queue$",
+      "apply-to": "queues",
+      "definition": {
+        "dead-letter-exchange": "image.events",
+        "dead-letter-routing-key": "image.uploaded.retry"
+      },
+      "priority": 10
+    }
+  ],
+  "queues": [
+    {
+      "name": "image.uploaded.thumbnails.queue",
+      "vhost": "/image_processing",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-message-ttl": 1800000,
+        "x-max-length": 1000,
+        "x-overflow": "reject-publish"
+      }
+    },
+    {
+      "name": "image.uploaded.watermarks.queue",
+      "vhost": "/image_processing",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-message-ttl": 1800000,
+        "x-max-length": 1000,
+        "x-overflow": "reject-publish"
+      }
+    },
+    {
+      "name": "image.uploaded.metadata.queue",
+      "vhost": "/image_processing",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-message-ttl": 3600000,
+        "x-max-length": 2000,
+        "x-overflow": "reject-publish"
+      }
+    },
+    {
+      "name": "image.uploaded.priority.queue",
+      "vhost": "/image_processing",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-max-priority": 10,
+        "x-message-ttl": 60000,
+        "x-max-length": 100,
+        "x-overflow": "reject-publish"
+      }
+    },
+    {
+      "name": "image.deleted.queue",
+      "vhost": "/image_processing",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-message-ttl": 86400000
+      }
+    },
+    {
+      "name": "image.dlq",
+      "vhost": "/image_processing",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-max-length": 10000,
+        "x-message-ttl": 2592000000
+      }
+    },
+    {
+      "name": "image.retry.delay.queue",
+      "vhost": "/image_processing",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-message-ttl": 30000,
+        "x-dead-letter-exchange": "image.events",
+        "x-dead-letter-routing-key": "image.uploaded.retry"
+      }
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "image.dlx",
+      "type": "direct",
+      "vhost": "/image_processing",
+      "durable": true,
+      "auto_delete": false
+    },
+    {
+      "name": "image.events",
+      "vhost": "/image_processing",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "image.delayed",
+      "type": "x-delayed-message",
+      "vhost": "/image_processing",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-delayed-type": "topic"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "source": "image.events",
+      "vhost": "/image_processing",
+      "destination": "image.uploaded.thumbnails.queue",
+      "destination_type": "queue",
+      "routing_key": "image.uploaded.#",
+      "arguments": {}
+    },
+    {
+      "source": "image.events",
+      "vhost": "/image_processing",
+      "destination": "image.uploaded.watermarks.queue",
+      "destination_type": "queue",
+      "routing_key": "image.uploaded.#",
+      "arguments": {}
+    },
+    {
+      "source": "image.events",
+      "vhost": "/image_processing",
+      "destination": "image.uploaded.metadata.queue",
+      "destination_type": "queue",
+      "routing_key": "image.uploaded.#",
+      "arguments": {}
+    },
+    {
+      "source": "image.events",
+      "vhost": "/image_processing",
+      "destination": "image.uploaded.priority.queue",
+      "destination_type": "queue",
+      "routing_key": "image.uploaded.priority",
+      "arguments": {}
+    },
+    {
+      "source": "image.events",
+      "vhost": "/image_processing",
+      "destination": "image.deleted.queue",
+      "destination_type": "queue",
+      "routing_key": "image.deleted.#",
+      "arguments": {}
+    },
+    {
+      "source": "image.dlx",
+      "vhost": "/image_processing",
+      "destination": "image.dlq",
+      "destination_type": "queue",
+      "routing_key": "failed.processing",
+      "arguments": {}
+    },
+    {
+      "source": "image.delayed",
+      "vhost": "/image_processing",
+      "destination": "image.uploaded.thumbnails.queue",
+      "destination_type": "queue",
+      "routing_key": "image.uploaded.retry.thumbnail",
+      "arguments": {}
+    }
+  ]
+}

@@ -39,4 +39,9 @@ def fetchone(stmt, args):
     with connection() as conn:
         conn.execute(stmt, args)
         return conn.fetchone()
-# curl -sSL https://install.python-poetry.org | POETRY_HOME=/etc/poetry python3 -
+
+
+def fetchall(stmt, args):
+    with connection() as conn:
+        conn.execute(stmt, args)
+        return conn.fetchall()

@@ -1,0 +1,3 @@
+pika
+psycopg
+psycopg-pool

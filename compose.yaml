@@ -1,0 +1,65 @@
+services:
+#  web1:
+#    build: ./flask-app
+#    ports:
+#      - '8001:8000'
+#    env_file: "flask-app/flask-app.env"
+#    environment:
+#     PYTHONUNBUFFERED: "1"
+#    depends_on:
+#      - rabbitmq
+#      - minio
+#  consumers:
+#    build: ./consumers
+#    env_file: "consumers/.env"
+#    environment:
+#      PYTHONUNBUFFERED: "1"
+#    depends_on:
+#      minio:
+#        condition: service_started
+#      rabbitmq:
+#        condition: service_healthy
+#  rabbitmq:
+#    build: ./rabbitmq
+#    hostname: rabbitmq
+#    ports:
+#      - "5672:5672" # AMQP protocol port
+#      - "15672:15672" # Management UI port
+#    environment:
+#      RABBITMQ_DEFAULT_USER: guest # Default user (change for prod)
+#      RABBITMQ_DEFAULT_PASS: guest # Default password (change for prod)
+#      RABBITMQ_DEFAULT_VHOST: /image_processing # Our specific vhost for this project
+#    volumes:
+#      # Optional: persist data to avoid losing queues/messages on container restart
+#      - rabbitmq_data:/var/lib/rabbitmq/mnesia
+#    healthcheck:
+#      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
+#      interval: 10s
+#      timeout: 5s
+#      retries: 10
+#      start_period: 30s
+#  minio:
+#    image: minio/minio
+#    ports:
+#      - '9000:9000'
+#      - '9001:9001'
+#    volumes:
+#      - minio-db:/var/lib/minio
+#    environment:
+#      MINIO_ROOT_USER: minioadmin
+#      MINIO_ROOT_PASSWORD: minioadmin
+#    command: server /var/lib/minio --console-address ":9001"
+  db:
+    image: "postgres:13.21"
+    ports:
+      - "5433:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: task_scheduler
+volumes:
+  rabbitmq_data:
+  minio-db:
+  pg-data:

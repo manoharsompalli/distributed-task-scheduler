@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+consumers/.env
+flask-app/flask-app.env
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.idea/

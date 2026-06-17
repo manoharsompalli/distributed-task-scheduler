@@ -3,3 +3,6 @@ boto3
 pika
 psycopg
 psycopg-pool
+opentelemetry-api
+opentelemetry-sdk
+opentelemetry-exporter-otlp
